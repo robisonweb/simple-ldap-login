@@ -1,7 +1,8 @@
 <?php
 /**
  * Plugin Name: Simple LDAP Login (by MPES)
- * Plugin URI: https://github.com/MP-ES/simple-ldap-login
+ * Plugin URI: https://github.com/robisonweb/simple-ldap-login/
+ * Update URI: https://github.com/robisonweb/simple-ldap-login/
  * Description:  Authenticate WordPress against LDAP.
  * Version: 2.0.2
  * Author: MPES
@@ -471,7 +472,26 @@ class SimpleLDAPLogin {
 					}
 				} else {
 					// Update user data.
-					wp_update_user( array( 'ID' => $user->ID ) + $this->get_user_data( $username, trim( $this->get_setting( 'directory' ) ), true ) );
+					$user_data = $this->get_user_data( $username, trim( $this->get_setting( 'directory' ) ), true );
+
+					if ( is_array( $user_data ) ) {
+						/*
+						 * TJAC: preserva os campos de nome editados pelo usuário no perfil.
+						 * Antes, a cada login o LDAP sobrescrevia "Exibir o nome publicamente como",
+						 * nome e sobrenome. Agora o LDAP só preenche esses campos quando estão vazios
+						 * (e-mail e site continuam sincronizados). O filtro permite ajustar a lista.
+						 */
+						$preserve_fields   = apply_filters( $this->prefix . 'preserve_user_fields', array( 'display_name', 'first_name', 'last_name', 'user_nicename' ) );
+						$current_user_data = get_userdata( $user->ID );
+
+						foreach ( (array) $preserve_fields as $field ) {
+							if ( $current_user_data && '' !== trim( (string) $current_user_data->$field ) ) {
+								unset( $user_data[ $field ] );
+							}
+						}
+
+						wp_update_user( array( 'ID' => $user->ID ) + $user_data );
+					}
 
 					// update user meta data.
 					$user_meta_data = $this->get_user_meta_data( $username, trim( $this->get_setting( 'directory' ) ) );
