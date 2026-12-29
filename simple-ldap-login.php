@@ -1,11 +1,13 @@
 <?php
 /**
- * Plugin Name: Simple LDAP Login (by MPES)
+ * Plugin Name: Simple LDAP Login (TJAC)
  * Plugin URI: https://github.com/robisonweb/simple-ldap-login/
  * Update URI: https://github.com/robisonweb/simple-ldap-login/
  * Description:  Authenticate WordPress against LDAP.
  * Version: 2.0.2
- * Author: MPES
+ * Author: Robisonweb
+ * Author URI: https://github.com/robisonweb
+ * Based on: Simple LDAP Login (by MPES) - https://github.com/MP-ES/simple-ldap-login
  * Original Author: Clif Griffin
  * Text Domain: simple-ldap-login
  * Domain Path: /languages/
